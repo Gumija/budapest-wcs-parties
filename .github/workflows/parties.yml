@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   update-and-deploy:
@@ -36,7 +36,17 @@ jobs:
           git add website/data
           if ! git diff --cached --quiet; then
             git commit -m "Update party data"
-            git push
+            for attempt in 1 2 3 4 5; do
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              if [ "$attempt" -eq 5 ]; then
+                echo "Could not push party data after 5 attempts" >&2
+                exit 1
+              fi
+              git fetch origin main
+              git rebase origin/main
+            done
           fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
