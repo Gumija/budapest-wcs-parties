@@ -18,10 +18,15 @@
 
       <section aria-labelledby="month-title">
         <div class="month-bar">
-          <h2 id="month-title">Parties</h2>
-          <button id="next-month" type="button">Next month <span aria-hidden="true">→</span></button>
+          <div class="month-controls">
+            <button id="previous-month" type="button" aria-label="Previous month">←</button>
+            <h2 id="month-title">Parties</h2>
+            <button id="next-month" type="button" aria-label="Next month">→</button>
+          </div>
         </div>
         <p id="status" class="status" role="status" aria-live="polite">Loading parties…</p>
+        <div id="calendar" class="calendar" aria-label="Monthly party calendar"></div>
+        <div class="agenda-heading"><h3 id="selected-date">Events</h3></div>
         <div id="party-list" class="party-list"></div>
       </section>
       <footer>Party information is collected from the <a href="https://wcs-calendar.vercel.app/">WCS calendar</a>.</footer>
