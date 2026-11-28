@@ -1,0 +1,21 @@
+{
+  "pageTitle": "Budapest WCS Parties",
+  "eyebrow": "West Coast Swing · Budapest · Parties",
+  "languageLabel": "Language",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "checkingUpdates": "Checking for updates",
+  "monthlyCalendar": "Monthly party calendar",
+  "sourceNotice": "Party information is collected from the",
+  "sourceName": "WCS calendar",
+  "loading": "Loading parties…",
+  "monthMissing": "No parties listed for this month yet.",
+  "monthEmpty": "No upcoming parties listed for this month.",
+  "offlineUnavailable": "Party data is unavailable offline. Open this month while online to save it.",
+  "emptyDay": "No parties on this day. Choose a marked date to see its events.",
+  "cancelled": "Cancelled",
+  "eventDetails": "Event details",
+  "openInMaps": "Open {place} in maps",
+  "eventCountOne": "{count} event",
+  "eventCountMany": "{count} events"
+}

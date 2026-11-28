@@ -1,5 +1,5 @@
-const CACHE_NAME = 'budapest-wcs-shell-v1';
-const APP_SHELL = ['./', './index.html', './style.css', './app.js'];
+const CACHE_NAME = 'budapest-wcs-shell-v2';
+const APP_SHELL = ['./', './index.html', './style.css', './app.js', './locales/en.json', './locales/hu.json'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));

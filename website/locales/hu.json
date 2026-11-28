@@ -1,0 +1,21 @@
+{
+  "pageTitle": "Budapesti WCS bulik",
+  "eyebrow": "West Coast Swing · Budapest · Bulik",
+  "languageLabel": "Nyelv",
+  "previousMonth": "Előző hónap",
+  "nextMonth": "Következő hónap",
+  "checkingUpdates": "Frissítések keresése",
+  "monthlyCalendar": "Havi buli naptár",
+  "sourceNotice": "A buli adatok forrása a",
+  "sourceName": "WCS calendar",
+  "loading": "Bulik betöltése…",
+  "monthMissing": "Erre a hónapra még nincs meghirdetett buli.",
+  "monthEmpty": "Erre a hónapra még nincs meghirdetett buli.",
+  "offlineUnavailable": "A buli adatok internetkapcsolat nélkül nem érhetők el. Nyisd meg ezt a hónapot online a letöltéshez.",
+  "emptyDay": "Ezen a napon nincs buli. Válassz egy megjelölt napot az események megtekintéséhez.",
+  "cancelled": "Elmarad",
+  "eventDetails": "Részletek",
+  "openInMaps": "{place} megnyitása a térképen",
+  "eventCountOne": "{count} esemény",
+  "eventCountMany": "{count} esemény"
+}

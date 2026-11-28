@@ -4,37 +4,46 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f1eb">
-    <title>Budapest WCS Parties</title>
+    <title data-i18n="pageTitle">Budapest WCS Parties</title>
     <link rel="stylesheet" href="style.css">
     <script src="app.js" defer></script>
   </head>
   <body>
     <main class="page">
       <header class="header">
-        <p class="eyebrow">West Coast Swing · Budapest · Parties</p>
+        <p class="eyebrow" data-i18n="eyebrow">West Coast Swing · Budapest · Parties</p>
+        <details class="language-picker">
+          <summary aria-label="Change language" data-i18n-aria-label="languageLabel">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+          </summary>
+          <div class="language-menu" role="group" aria-label="Language" data-i18n-aria-label="languageLabel">
+            <button type="button" class="language-option" data-language="en" lang="en">English</button>
+            <button type="button" class="language-option" data-language="hu" lang="hu">Magyar</button>
+          </div>
+        </details>
       </header>
 
       <section class="content-layout" aria-labelledby="month-title">
         <div class="month-bar">
           <div class="month-controls">
-            <button id="previous-month" type="button" aria-label="Previous month"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m0 0 7-7m-7 7 7 7" /></svg></button>
+            <button id="previous-month" type="button" aria-label="Previous month" data-i18n-aria-label="previousMonth"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m0 0 7-7m-7 7 7 7" /></svg></button>
             <div class="month-title-group">
               <h2 id="month-title">Parties</h2>
-              <span id="refresh-indicator" class="refresh-indicator" role="status" aria-label="Checking for updates" hidden></span>
+              <span id="refresh-indicator" class="refresh-indicator" role="status" aria-label="Checking for updates" data-i18n-aria-label="checkingUpdates" hidden></span>
             </div>
-            <button id="next-month" type="button" aria-label="Next month"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m0 0-7-7m7 7-7 7" /></svg></button>
+            <button id="next-month" type="button" aria-label="Next month" data-i18n-aria-label="nextMonth"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m0 0-7-7m7 7-7 7" /></svg></button>
           </div>
         </div>
         <div class="calendar-column">
-          <p id="status" class="status" role="status" aria-live="polite">Loading parties…</p>
-          <div id="calendar" class="calendar" aria-label="Monthly party calendar"></div>
+          <p id="status" class="status" role="status" aria-live="polite"></p>
+          <div id="calendar" class="calendar" aria-label="Monthly party calendar" data-i18n-aria-label="monthlyCalendar"></div>
         </div>
         <div class="agenda-column">
-          <div class="agenda-heading"><h3 id="selected-date">Events</h3></div>
+          <div class="agenda-heading"><h3 id="selected-date"></h3></div>
           <div id="party-list" class="party-list"></div>
         </div>
       </section>
-      <footer>Party information is collected from the <a href="https://wcs-calendar.vercel.app/">WCS calendar</a>.</footer>
+      <footer><span data-i18n="sourceNotice">Party information is collected from the</span> <a href="https://wcs-calendar.vercel.app/" data-i18n="sourceName">WCS calendar</a>.</footer>
     </main>
   </body>
 </html>

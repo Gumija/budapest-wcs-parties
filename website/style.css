@@ -3,8 +3,17 @@
 :root { color-scheme: light; --ink: #202820; --muted: #687269; --accent: #a8452c; --paper: #f5f1eb; --card: #fffefa; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'DM Sans', sans-serif; }
-.page { max-width: 1240px; margin: 0 auto; padding: 32px 24px 40px; }
-.header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; padding: 0 0 20px; }
+.page { max-width: 1240px; margin: 0 auto; padding: 16px 24px 40px; }
+.header { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; padding: 0 0 20px; }
+.language-picker { position: relative; margin-left: auto; color: var(--muted); }
+.language-picker summary { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid #c8bfb1; border-radius: 50%; cursor: pointer; list-style: none; }
+.language-picker summary::-webkit-details-marker { display: none; }
+.language-picker summary:hover, .language-picker summary:focus-visible { border-color: var(--accent); color: var(--accent); }
+.language-picker summary svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.language-menu { position: absolute; z-index: 2; top: calc(100% + 8px); right: 0; display: grid; gap: 4px; min-width: 140px; padding: 6px; border: 1px solid #e8e1d7; border-radius: 10px; background: var(--card); box-shadow: 0 4px 16px #45372118; }
+.language-picker:not([open]) .language-menu { display: none; }
+.language-option { width: 100%; border: 0; border-radius: 6px; padding: 9px 12px; text-align: left; }
+.language-option[aria-pressed="true"] { background: #f7f4ef; color: var(--accent); }
 .eyebrow { margin: 0; color: var(--accent); font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .month-bar { border-bottom: 1px solid #d9d4ca; padding-bottom: 14px; }
 .month-controls { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -54,7 +63,7 @@ button:disabled { opacity: .45; cursor: default; }
 footer { margin-top: 48px; color: var(--muted); font-size: .82rem; }
 footer a { color: inherit; }
 @media (max-width: 520px) {
-  .page { padding: 22px 18px 36px; }
+  .page { padding: 12px 18px 36px; }
   .header { gap: 3px 10px; padding-bottom: 16px; }
   .eyebrow { font-size: .62rem; }
   .calendar { gap: 3px; padding: 8px 0 12px; }

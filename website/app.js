@@ -6,9 +6,16 @@ const selectedDateTitle = document.querySelector('#selected-date');
 const previousButton = document.querySelector('#previous-month');
 const nextButton = document.querySelector('#next-month');
 const refreshIndicator = document.querySelector('#refresh-indicator');
+const languagePicker = document.querySelector('.language-picker');
 const budapestTimeZone = 'Europe/Budapest';
-const formatter = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric', timeZone: budapestTimeZone });
-const dateFormatter = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long', timeZone: budapestTimeZone });
+const supportedLanguages = ['en', 'hu'];
+const savedLanguage = localStorage.getItem('budapest-wcs-language');
+let language = supportedLanguages.includes(savedLanguage) ? savedLanguage
+  : (navigator.languages || [navigator.language]).map(value => value.toLowerCase().split('-')[0]).find(value => supportedLanguages.includes(value)) || 'en';
+let translations = {};
+let formatter;
+let dateFormatter;
+let timeFormatter;
 const currentMonthParts = new Intl.DateTimeFormat('en-US', {
   timeZone: budapestTimeZone, year: 'numeric', month: 'numeric', day: 'numeric'
 }).formatToParts(new Date());
@@ -18,8 +25,44 @@ const today = Number(currentMonthParts.find(part => part.type === 'day').value);
 let displayedMonth = new Date(Date.UTC(currentYear, currentMonth, 1));
 let parties = [];
 let selectedDay = today;
+let currentMonthMissing = false;
 const monthCache = new Map();
 const databaseName = 'budapest-wcs-parties';
+
+function t(key, values = {}) {
+  return (translations[key] || key).replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
+}
+
+function setFormatters() {
+  formatter = new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric', timeZone: budapestTimeZone });
+  dateFormatter = new Intl.DateTimeFormat(language, { weekday: 'long', day: 'numeric', month: 'long', timeZone: budapestTimeZone });
+  timeFormatter = new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit', timeZone: budapestTimeZone });
+}
+
+async function setLanguage(nextLanguage) {
+  language = supportedLanguages.includes(nextLanguage) ? nextLanguage : 'en';
+  try {
+    const response = await fetch(`locales/${language}.json`, { cache: 'no-cache' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    translations = await response.json();
+  } catch (error) {
+    if (language !== 'en') {
+      language = 'en';
+      const response = await fetch('locales/en.json');
+      translations = await response.json();
+    } else {
+      console.error('Translations could not be loaded:', error);
+    }
+  }
+  document.documentElement.lang = language;
+  document.querySelectorAll('.language-option').forEach(option => {
+    option.setAttribute('aria-pressed', String(option.dataset.language === language));
+  });
+  document.querySelectorAll('[data-i18n]').forEach(element => { element.textContent = t(element.dataset.i18n); });
+  document.title = t('pageTitle');
+  document.querySelectorAll('[data-i18n-aria-label]').forEach(element => { element.setAttribute('aria-label', t(element.dataset.i18nAriaLabel)); });
+  setFormatters();
+}
 
 function openMonthDatabase() {
   if (!('indexedDB' in window)) return Promise.resolve(null);
@@ -123,7 +166,7 @@ function addLocation(parent, location) {
   link.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.trim())}`;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
-  link.setAttribute('aria-label', `Open ${venue}${address ? `, ${address}` : ''} in maps`);
+  link.setAttribute('aria-label', t('openInMaps', { place: `${venue}${address ? `, ${address}` : ''}` }));
   addText(link, 'strong', '', venue);
   if (address) addText(link, 'span', '', address);
   parent.append(link);
@@ -135,20 +178,19 @@ function renderParty(party) {
   const top = document.createElement('div');
   top.className = 'party-top';
   addText(top, 'h3', '', party.title);
-  if (party.cancelled) addText(top, 'span', 'badge', 'Cancelled');
+  if (party.cancelled) addText(top, 'span', 'badge', t('cancelled'));
   card.append(top);
 
   const start = new Date(party.start);
   const end = new Date(party.end);
-  const timeFormat = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', timeZone: budapestTimeZone });
-  const time = `${timeFormat.format(start)}–${timeFormat.format(end)}`;
+  const time = `${timeFormatter.format(start)}–${timeFormatter.format(end)}`;
   addText(card, 'p', 'meta', time);
   addLocation(card, party.location);
 
   if (party.description) {
     const details = document.createElement('details');
     details.className = 'description';
-    addText(details, 'summary', '', 'Event details');
+    addText(details, 'summary', '', t('eventDetails'));
     const body = document.createElement('div');
     body.className = 'description-body';
     body.innerHTML = safeDescription(party.description);
@@ -170,7 +212,9 @@ function renderCalendar() {
   });
 
   calendar.replaceChildren();
-  ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach(day => {
+  const weekdayFormatter = new Intl.DateTimeFormat(language, { weekday: 'short', timeZone: 'UTC' });
+  const weekdays = Array.from({ length: 7 }, (_, index) => weekdayFormatter.format(new Date(Date.UTC(2024, 0, index + 1))));
+  weekdays.forEach(day => {
     const label = document.createElement('span');
     label.className = 'weekday';
     label.textContent = day;
@@ -187,7 +231,8 @@ function renderCalendar() {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `calendar-day${dayEvents ? ' has-events' : ''}${day === selectedDay ? ' selected' : ''}${year === currentYear && month === currentMonth && day === today ? ' today' : ''}`;
-    button.setAttribute('aria-label', `${day} ${formatter.format(displayedMonth)}${dayEvents ? `, ${dayEvents} ${dayEvents === 1 ? 'event' : 'events'}` : ''}`);
+    const eventCount = new Intl.NumberFormat(language).format(dayEvents);
+    button.setAttribute('aria-label', `${day} ${formatter.format(displayedMonth)}${dayEvents ? `, ${t(dayEvents === 1 ? 'eventCountOne' : 'eventCountMany', { count: eventCount })}` : ''}`);
     button.setAttribute('aria-pressed', String(day === selectedDay));
     button.append(document.createTextNode(day));
     if (dayEvents) {
@@ -207,11 +252,14 @@ function renderCalendar() {
 
 function renderAgenda() {
   const selectedDate = new Date(Date.UTC(displayedMonth.getUTCFullYear(), displayedMonth.getUTCMonth(), selectedDay, 12));
-  selectedDateTitle.textContent = dateFormatter.format(selectedDate);
+  const formattedDate = dateFormatter.format(selectedDate);
+  selectedDateTitle.textContent = language === 'hu'
+    ? formattedDate.charAt(0).toLocaleUpperCase(language) + formattedDate.slice(1)
+    : formattedDate;
   const selectedParties = parties.filter(party => dayInBudapest(party.start) === selectedDay);
   list.replaceChildren();
   if (!selectedParties.length) {
-    addText(list, 'p', 'empty-day', 'No parties on this day. Choose a marked date to see its events.');
+    addText(list, 'p', 'empty-day', t('emptyDay'));
     return;
   }
   selectedParties.forEach(party => {
@@ -226,9 +274,10 @@ function renderAgenda() {
 function showMonth(monthData, month) {
   if (monthKey(displayedMonth) !== month) return;
   parties = monthData.parties;
-  status.textContent = monthData.missing
-    ? 'No parties listed for this month yet.'
-    : parties.length ? '' : 'No upcoming parties listed for this month.';
+  currentMonthMissing = monthData.missing;
+  status.textContent = currentMonthMissing
+    ? t('monthMissing')
+    : parties.length ? '' : t('monthEmpty');
   const monthIsCurrent = displayedMonth.getUTCFullYear() === currentYear && displayedMonth.getUTCMonth() === currentMonth;
   selectedDay = monthIsCurrent ? today : 1;
   renderCalendar();
@@ -247,7 +296,7 @@ async function loadMonth() {
   } else {
     calendar.replaceChildren();
     list.replaceChildren();
-    status.textContent = 'Loading parties…';
+    status.textContent = t('loading');
   }
 
   // The updater runs at 03:00 UTC. Refresh at most once per cycle, after
@@ -270,7 +319,7 @@ async function loadMonth() {
   } catch (error) {
     if (!cached && monthKey(displayedMonth) === month) {
       parties = [];
-      status.textContent = 'Party data is unavailable offline. Open this month while online to save it.';
+      status.textContent = t('offlineUnavailable');
     }
     console.error(error);
   } finally {
@@ -291,8 +340,23 @@ nextButton.addEventListener('click', () => {
   loadMonth();
 });
 
-loadMonth();
-cleanOldMonths();
+document.querySelectorAll('.language-option').forEach(option => option.addEventListener('click', async () => {
+  languagePicker.open = false;
+  const selectedDate = selectedDay;
+  localStorage.setItem('budapest-wcs-language', option.dataset.language);
+  await setLanguage(option.dataset.language);
+  selectedDay = selectedDate;
+  status.textContent = currentMonthMissing
+    ? t('monthMissing')
+    : parties.length ? '' : t('monthEmpty');
+  renderCalendar();
+  renderAgenda();
+}));
+
+setLanguage(language).then(() => {
+  loadMonth();
+  cleanOldMonths();
+});
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js').catch(error => console.error('Offline support could not start:', error)));
