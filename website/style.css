@@ -16,6 +16,7 @@ button:hover, button:focus-visible { border-color: var(--accent); color: var(--a
 button:disabled { opacity: .45; cursor: default; }
 .month-controls button { width: 42px; height: 42px; padding: 0; font-size: 1.25rem; }
 .status { color: var(--muted); padding: 12px 0 0; }
+.status:empty { display: none; }
 .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; padding: 20px 0 28px; }
 .weekday { padding: 4px 0 8px; color: var(--muted); text-align: center; font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .calendar-blank { min-height: 62px; }
@@ -49,13 +50,18 @@ footer a { color: inherit; }
   .page { padding: 22px 18px 36px; }
   .header { gap: 3px 10px; padding-bottom: 16px; }
   .eyebrow { font-size: .62rem; }
-  h1 { font-size: 1.45rem; }
-  .intro { font-size: .78rem; }
-  .calendar { gap: 3px; padding: 16px 0 24px; }
+  h1, .intro { display: none; }
+  .calendar { gap: 3px; padding: 8px 0 12px; }
   .calendar-blank, .calendar-day { min-height: 48px; }
   .calendar-day { border-radius: 9px; padding: 5px 2px; }
   .weekday { font-size: .65rem; }
-  .party { padding: 17px; }
+  .party-list { gap: 8px; padding-top: 10px; }
+  .party { padding: 12px; }
   .party-top { display: block; }
-  .badge { display: inline-block; margin-top: 9px; }
+  .party h3 { font-size: 1.05rem; }
+  .badge { display: inline-block; margin-top: 5px; padding: 4px 7px; }
+  .meta { margin-top: 6px; line-height: 1.4; }
+  .location { gap: 0; margin-top: 4px; line-height: 1.35; }
+  .description { margin-top: 8px; }
+  .description-body { margin-top: 6px; padding: 9px; }
 }
