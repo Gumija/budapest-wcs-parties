@@ -55,6 +55,8 @@ async function setLanguage(nextLanguage) {
     }
   }
   document.documentElement.lang = language;
+  document.querySelector('link[rel="manifest"]').href = `manifest-${language}.webmanifest`;
+  document.querySelector('meta[name="apple-mobile-web-app-title"]').content = language === 'hu' ? 'WCS Bulik' : 'WCS Parties';
   document.querySelectorAll('.language-option').forEach(option => {
     option.setAttribute('aria-pressed', String(option.dataset.language === language));
   });
