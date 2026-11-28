@@ -12,11 +12,9 @@
     <main class="page">
       <header class="header">
         <p class="eyebrow">West Coast Swing · Budapest · Parties</p>
-        <h1>Find your next dance.</h1>
-        <p class="intro">Upcoming parties around Budapest.</p>
       </header>
 
-      <section aria-labelledby="month-title">
+      <section class="content-layout" aria-labelledby="month-title">
         <div class="month-bar">
           <div class="month-controls">
             <button id="previous-month" type="button" aria-label="Previous month">←</button>
@@ -24,10 +22,14 @@
             <button id="next-month" type="button" aria-label="Next month">→</button>
           </div>
         </div>
-        <p id="status" class="status" role="status" aria-live="polite">Loading parties…</p>
-        <div id="calendar" class="calendar" aria-label="Monthly party calendar"></div>
-        <div class="agenda-heading"><h3 id="selected-date">Events</h3></div>
-        <div id="party-list" class="party-list"></div>
+        <div class="calendar-column">
+          <p id="status" class="status" role="status" aria-live="polite">Loading parties…</p>
+          <div id="calendar" class="calendar" aria-label="Monthly party calendar"></div>
+        </div>
+        <div class="agenda-column">
+          <div class="agenda-heading"><h3 id="selected-date">Events</h3></div>
+          <div id="party-list" class="party-list"></div>
+        </div>
       </section>
       <footer>Party information is collected from the <a href="https://wcs-calendar.vercel.app/">WCS calendar</a>.</footer>
     </main>

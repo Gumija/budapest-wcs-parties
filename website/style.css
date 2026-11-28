@@ -3,14 +3,14 @@
 :root { color-scheme: light; --ink: #202820; --muted: #687269; --accent: #a8452c; --paper: #f5f1eb; --card: #fffefa; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'DM Sans', sans-serif; }
-.page { max-width: 780px; margin: 0 auto; padding: 32px 24px 40px; }
+.page { max-width: 1240px; margin: 0 auto; padding: 32px 24px 40px; }
 .header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; padding: 0 0 20px; }
 .eyebrow { margin: 0; color: var(--accent); font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-h1 { margin: 0; font: 700 clamp(1.55rem, 4vw, 2rem)/1.15 'Playfair Display', Georgia, serif; letter-spacing: -.03em; }
-.intro { margin: 0; color: var(--muted); font-size: .84rem; }
 .month-bar { border-bottom: 1px solid #d9d4ca; padding-bottom: 14px; }
 .month-controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 h2 { margin: 0; font: 600 1.45rem 'Playfair Display', Georgia, serif; }
+.content-layout { display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: 36px; align-items: start; }
+.agenda-column { grid-column: 2; grid-row: 1 / span 2; min-width: 0; padding-top: 2px; }
 button { border: 1px solid #c8bfb1; border-radius: 999px; padding: 10px 16px; background: transparent; color: var(--ink); font: 600 .88rem 'DM Sans', sans-serif; cursor: pointer; }
 button:hover, button:focus-visible { border-color: var(--accent); color: var(--accent); }
 button:disabled { opacity: .45; cursor: default; }
@@ -50,7 +50,6 @@ footer a { color: inherit; }
   .page { padding: 22px 18px 36px; }
   .header { gap: 3px 10px; padding-bottom: 16px; }
   .eyebrow { font-size: .62rem; }
-  h1, .intro { display: none; }
   .calendar { gap: 3px; padding: 8px 0 12px; }
   .calendar-blank, .calendar-day { min-height: 48px; }
   .calendar-day { border-radius: 9px; padding: 5px 2px; }
@@ -64,4 +63,11 @@ footer a { color: inherit; }
   .location { gap: 0; margin-top: 4px; line-height: 1.35; }
   .description { margin-top: 8px; }
   .description-body { margin-top: 6px; padding: 9px; }
+}
+@media (min-width: 521px) and (max-width: 760px) {
+  .content-layout { grid-template-columns: minmax(280px, 38%) minmax(0, 1fr); gap: 24px; }
+}
+@media (max-width: 700px) {
+  .content-layout { display: block; }
+  .agenda-column { padding-top: 0; }
 }

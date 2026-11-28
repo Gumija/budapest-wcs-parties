@@ -157,7 +157,13 @@ function renderAgenda() {
     addText(list, 'p', 'empty-day', 'No parties on this day. Choose a marked date to see its events.');
     return;
   }
-  selectedParties.forEach(party => list.append(renderParty(party)));
+  selectedParties.forEach(party => {
+    const card = renderParty(party);
+    if (selectedParties.length === 1 && window.matchMedia('(min-width: 701px)').matches) {
+      card.querySelector('.description')?.setAttribute('open', '');
+    }
+    list.append(card);
+  });
 }
 
 async function loadMonth() {
