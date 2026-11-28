@@ -17,6 +17,7 @@ const today = Number(currentMonthParts.find(part => part.type === 'day').value);
 let displayedMonth = new Date(Date.UTC(currentYear, currentMonth, 1));
 let parties = [];
 let selectedDay = today;
+const monthCache = new Map();
 
 function monthKey(date) {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
@@ -168,16 +169,22 @@ async function loadMonth() {
   previousButton.disabled = true;
   nextButton.disabled = true;
   try {
-    const response = await fetch(`data/${month}.json`, { cache: 'no-cache' });
-    if (response.status === 404) {
-      parties = [];
-      status.textContent = 'No parties listed for this month yet.';
-    } else {
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
-      parties = Array.isArray(data) ? data : [];
-      status.textContent = parties.length ? '' : 'No upcoming parties listed for this month.';
+    let monthData = monthCache.get(month);
+    if (!monthData) {
+      const response = await fetch(`data/${month}.json`, { cache: 'no-cache' });
+      if (response.status === 404) {
+        monthData = { parties: [], missing: true };
+      } else {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        monthData = { parties: Array.isArray(data) ? data : [], missing: false };
+      }
+      monthCache.set(month, monthData);
     }
+    parties = monthData.parties;
+    status.textContent = monthData.missing
+      ? 'No parties listed for this month yet.'
+      : parties.length ? '' : 'No upcoming parties listed for this month.';
     const monthIsCurrent = displayedMonth.getUTCFullYear() === currentYear && displayedMonth.getUTCMonth() === currentMonth;
     selectedDay = monthIsCurrent ? today : 1;
     renderCalendar();
