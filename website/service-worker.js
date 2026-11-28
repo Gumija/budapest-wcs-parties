@@ -1,5 +1,5 @@
-const CACHE_NAME = 'budapest-wcs-shell-v3';
-const APP_SHELL = ['./', './index.html', './style.css', './app.js', './manifest-hu.webmanifest', './manifest-en.webmanifest', './icon.svg', './locales/en.json', './locales/hu.json'];
+const CACHE_NAME = 'budapest-wcs-shell-v4';
+const APP_SHELL = ['./', './index.html', './style.css', './app.js', './manifest-hu.webmanifest', './manifest-en.webmanifest', './icon.svg', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './locales/en.json', './locales/hu.json'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
