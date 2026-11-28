@@ -3,11 +3,11 @@
 :root { color-scheme: light; --ink: #202820; --muted: #687269; --accent: #a8452c; --paper: #f5f1eb; --card: #fffefa; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'DM Sans', sans-serif; }
-.page { max-width: 780px; margin: 0 auto; padding: 64px 24px 40px; }
-.header { padding: 30px 0 48px; }
-.eyebrow { color: var(--accent); font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-h1 { max-width: 620px; margin: 16px 0 12px; font: 700 clamp(2.6rem, 8vw, 4.8rem)/1.02 'Playfair Display', Georgia, serif; letter-spacing: -.04em; }
-.intro { margin: 0; color: var(--muted); font-size: 1.08rem; }
+.page { max-width: 780px; margin: 0 auto; padding: 32px 24px 40px; }
+.header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; padding: 0 0 20px; }
+.eyebrow { margin: 0; color: var(--accent); font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+h1 { margin: 0; font: 700 clamp(1.55rem, 4vw, 2rem)/1.15 'Playfair Display', Georgia, serif; letter-spacing: -.03em; }
+.intro { margin: 0; color: var(--muted); font-size: .84rem; }
 .month-bar { border-bottom: 1px solid #d9d4ca; padding-bottom: 14px; }
 .month-controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 h2 { margin: 0; font: 600 1.45rem 'Playfair Display', Georgia, serif; }
@@ -46,8 +46,11 @@ button:disabled { opacity: .45; cursor: default; }
 footer { margin-top: 48px; color: var(--muted); font-size: .82rem; }
 footer a { color: inherit; }
 @media (max-width: 520px) {
-  .page { padding: 36px 18px; }
-  .header { padding: 20px 0 38px; }
+  .page { padding: 22px 18px 36px; }
+  .header { gap: 3px 10px; padding-bottom: 16px; }
+  .eyebrow { font-size: .62rem; }
+  h1 { font-size: 1.45rem; }
+  .intro { font-size: .78rem; }
   .calendar { gap: 3px; padding: 16px 0 24px; }
   .calendar-blank, .calendar-day { min-height: 48px; }
   .calendar-day { border-radius: 9px; padding: 5px 2px; }
