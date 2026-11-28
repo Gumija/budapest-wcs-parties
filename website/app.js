@@ -5,6 +5,7 @@ const calendar = document.querySelector('#calendar');
 const selectedDateTitle = document.querySelector('#selected-date');
 const previousButton = document.querySelector('#previous-month');
 const nextButton = document.querySelector('#next-month');
+const refreshIndicator = document.querySelector('#refresh-indicator');
 const budapestTimeZone = 'Europe/Budapest';
 const formatter = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric', timeZone: budapestTimeZone });
 const dateFormatter = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long', timeZone: budapestTimeZone });
@@ -18,6 +19,55 @@ let displayedMonth = new Date(Date.UTC(currentYear, currentMonth, 1));
 let parties = [];
 let selectedDay = today;
 const monthCache = new Map();
+const databaseName = 'budapest-wcs-parties';
+
+function openMonthDatabase() {
+  if (!('indexedDB' in window)) return Promise.resolve(null);
+  return new Promise(resolve => {
+    const request = indexedDB.open(databaseName, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('months', { keyPath: 'month' });
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => resolve(null);
+  });
+}
+
+const monthDatabase = openMonthDatabase();
+
+async function readStoredMonth(month) {
+  const db = await monthDatabase;
+  if (!db) return null;
+  return new Promise(resolve => {
+    const request = db.transaction('months').objectStore('months').get(month);
+    request.onsuccess = () => resolve(request.result || null);
+    request.onerror = () => resolve(null);
+  });
+}
+
+async function storeMonth(month, data) {
+  const db = await monthDatabase;
+  if (!db) return;
+  await new Promise(resolve => {
+    const request = db.transaction('months', 'readwrite').objectStore('months').put({ month, ...data, savedAt: Date.now() });
+    request.onsuccess = request.onerror = () => resolve();
+  });
+}
+
+async function cleanOldMonths() {
+  const db = await monthDatabase;
+  if (!db) return;
+  const cutoff = new Date(Date.UTC(currentYear, currentMonth - 3, 1));
+  const oldestKept = monthKey(cutoff);
+  await new Promise(resolve => {
+    const request = db.transaction('months', 'readwrite').objectStore('months').openCursor();
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor) return resolve();
+      if (cursor.value.month < oldestKept) cursor.delete();
+      cursor.continue();
+    };
+    request.onerror = () => resolve();
+  });
+}
 
 function monthKey(date) {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
@@ -166,42 +216,52 @@ function renderAgenda() {
   });
 }
 
+function showMonth(monthData, month) {
+  if (monthKey(displayedMonth) !== month) return;
+  parties = monthData.parties;
+  status.textContent = monthData.missing
+    ? 'No parties listed for this month yet.'
+    : parties.length ? '' : 'No upcoming parties listed for this month.';
+  const monthIsCurrent = displayedMonth.getUTCFullYear() === currentYear && displayedMonth.getUTCMonth() === currentMonth;
+  selectedDay = monthIsCurrent ? today : 1;
+  renderCalendar();
+  renderAgenda();
+}
+
 async function loadMonth() {
   const month = monthKey(displayedMonth);
   monthTitle.textContent = formatter.format(displayedMonth);
-  calendar.replaceChildren();
-  list.replaceChildren();
-  status.textContent = 'Loading parties…';
-  previousButton.disabled = true;
-  nextButton.disabled = true;
+  const cached = monthCache.get(month) || await readStoredMonth(month);
+  if (monthKey(displayedMonth) !== month) return;
+  if (cached) {
+    monthCache.set(month, cached);
+    showMonth(cached, month);
+  } else {
+    calendar.replaceChildren();
+    list.replaceChildren();
+    status.textContent = 'Loading parties…';
+  }
+
+  refreshIndicator.hidden = false;
   try {
-    let monthData = monthCache.get(month);
-    if (!monthData) {
-      const response = await fetch(`data/${month}.json`, { cache: 'no-cache' });
-      if (response.status === 404) {
-        monthData = { parties: [], missing: true };
-      } else {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const data = await response.json();
-        monthData = { parties: Array.isArray(data) ? data : [], missing: false };
-      }
-      monthCache.set(month, monthData);
-    }
-    parties = monthData.parties;
-    status.textContent = monthData.missing
-      ? 'No parties listed for this month yet.'
-      : parties.length ? '' : 'No upcoming parties listed for this month.';
-    const monthIsCurrent = displayedMonth.getUTCFullYear() === currentYear && displayedMonth.getUTCMonth() === currentMonth;
-    selectedDay = monthIsCurrent ? today : 1;
-    renderCalendar();
-    renderAgenda();
+    const response = await fetch(`data/${month}.json`, { cache: 'no-cache' });
+    const monthData = response.status === 404
+      ? { parties: [], missing: true }
+      : response.ok
+        ? { parties: await response.json().then(data => Array.isArray(data) ? data : []), missing: false }
+        : (() => { throw new Error(`HTTP ${response.status}`); })();
+    monthCache.set(month, monthData);
+    await storeMonth(month, monthData);
+    showMonth(monthData, month);
+    await cleanOldMonths();
   } catch (error) {
-    parties = [];
-    status.textContent = 'Party data could not be loaded. Please try again later.';
+    if (!cached && monthKey(displayedMonth) === month) {
+      parties = [];
+      status.textContent = 'Party data is unavailable offline. Open this month while online to save it.';
+    }
     console.error(error);
   } finally {
-    previousButton.disabled = false;
-    nextButton.disabled = false;
+    if (monthKey(displayedMonth) === month) refreshIndicator.hidden = true;
   }
 }
 
@@ -215,3 +275,8 @@ nextButton.addEventListener('click', () => {
 });
 
 loadMonth();
+cleanOldMonths();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js').catch(error => console.error('Offline support could not start:', error)));
+}

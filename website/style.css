@@ -8,6 +8,9 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'DM 
 .eyebrow { margin: 0; color: var(--accent); font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .month-bar { border-bottom: 1px solid #d9d4ca; padding-bottom: 14px; }
 .month-controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.refresh-indicator { width: 14px; height: 14px; flex: none; margin-right: auto; border: 2px solid #d9d4ca; border-top-color: var(--accent); border-radius: 50%; animation: refresh-spin .8s linear infinite; }
+.refresh-indicator[hidden] { display: none; }
+@keyframes refresh-spin { to { transform: rotate(360deg); } }
 h2 { margin: 0; font: 600 1.45rem 'Playfair Display', Georgia, serif; }
 .content-layout { display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: 36px; align-items: start; }
 .agenda-column { grid-column: 2; grid-row: 1 / span 2; min-width: 0; padding-top: 2px; }
