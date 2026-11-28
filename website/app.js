@@ -52,6 +52,13 @@ async function storeMonth(month, data) {
   });
 }
 
+function updateCycleStartedAt(now = new Date()) {
+  const cycle = new Date(now);
+  cycle.setUTCHours(3, 5, 0, 0);
+  if (now < cycle) cycle.setUTCDate(cycle.getUTCDate() - 1);
+  return cycle.getTime();
+}
+
 async function cleanOldMonths() {
   const db = await monthDatabase;
   if (!db) return;
@@ -229,6 +236,7 @@ function showMonth(monthData, month) {
 }
 
 async function loadMonth() {
+  const indicatorStartedAt = Date.now();
   const month = monthKey(displayedMonth);
   monthTitle.textContent = formatter.format(displayedMonth);
   const cached = monthCache.get(month) || await readStoredMonth(month);
@@ -242,6 +250,10 @@ async function loadMonth() {
     status.textContent = 'Loading parties…';
   }
 
+  // The updater runs at 03:00 UTC. Refresh at most once per cycle, after
+  // allowing five minutes for the workflow to publish the new month files.
+  if (cached && cached.savedAt >= updateCycleStartedAt()) return;
+
   refreshIndicator.hidden = false;
   try {
     const response = await fetch(`data/${month}.json`, { cache: 'no-cache' });
@@ -250,9 +262,10 @@ async function loadMonth() {
       : response.ok
         ? { parties: await response.json().then(data => Array.isArray(data) ? data : []), missing: false }
         : (() => { throw new Error(`HTTP ${response.status}`); })();
-    monthCache.set(month, monthData);
+    const downloadedMonth = { ...monthData, savedAt: Date.now() };
+    monthCache.set(month, downloadedMonth);
     await storeMonth(month, monthData);
-    showMonth(monthData, month);
+    showMonth(downloadedMonth, month);
     await cleanOldMonths();
   } catch (error) {
     if (!cached && monthKey(displayedMonth) === month) {
@@ -261,6 +274,10 @@ async function loadMonth() {
     }
     console.error(error);
   } finally {
+    const remainingIndicatorTime = 1000 - (Date.now() - indicatorStartedAt);
+    if (remainingIndicatorTime > 0) {
+      await new Promise(resolve => setTimeout(resolve, remainingIndicatorTime));
+    }
     if (monthKey(displayedMonth) === month) refreshIndicator.hidden = true;
   }
 }

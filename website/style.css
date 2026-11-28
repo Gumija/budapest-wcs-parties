@@ -7,9 +7,10 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'DM 
 .header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; padding: 0 0 20px; }
 .eyebrow { margin: 0; color: var(--accent); font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .month-bar { border-bottom: 1px solid #d9d4ca; padding-bottom: 14px; }
-.month-controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.refresh-indicator { width: 14px; height: 14px; flex: none; margin-right: auto; border: 2px solid #d9d4ca; border-top-color: var(--accent); border-radius: 50%; animation: refresh-spin .8s linear infinite; }
-.refresh-indicator[hidden] { display: none; }
+.month-controls { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.month-title-group { position: absolute; left: 50%; transform: translateX(-50%); }
+.month-title-group h2 { white-space: nowrap; }
+.refresh-indicator { position: absolute; top: 50%; left: calc(100% + 9px); width: 14px; height: 14px; margin-top: -7px; border: 2px solid #d9d4ca; border-top-color: var(--accent); border-radius: 50%; animation: refresh-spin .8s linear infinite; }
 @keyframes refresh-spin { to { transform: rotate(360deg); } }
 h2 { margin: 0; font: 600 1.45rem 'Playfair Display', Georgia, serif; }
 .content-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(24px, 4vw, 36px); align-items: start; }
