@@ -19,7 +19,8 @@ h2 { margin: 0; font: 600 1.45rem 'Playfair Display', Georgia, serif; }
 button { border: 1px solid #c8bfb1; border-radius: 999px; padding: 10px 16px; background: transparent; color: var(--ink); font: 600 .88rem 'DM Sans', sans-serif; cursor: pointer; }
 button:hover, button:focus-visible { border-color: var(--accent); color: var(--accent); }
 button:disabled { opacity: .45; cursor: default; }
-.month-controls button { width: 42px; height: 42px; padding: 0; font-size: 1.25rem; }
+.month-controls button { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; padding: 0; }
+.month-controls button svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .status { color: var(--muted); padding: 12px 0 0; }
 .status:empty { display: none; }
 .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; padding: 20px 0 28px; }
