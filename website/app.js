@@ -350,20 +350,58 @@ async function loadMonth() {
   }
 }
 
-previousButton.addEventListener('click', () => {
-  displayedMonth = new Date(Date.UTC(displayedMonth.getUTCFullYear(), displayedMonth.getUTCMonth() - 1, 1));
-  loadMonth();
-});
-nextButton.addEventListener('click', () => {
-  displayedMonth = new Date(Date.UTC(displayedMonth.getUTCFullYear(), displayedMonth.getUTCMonth() + 1, 1));
-  loadMonth();
-});
-
 let swipeStart = null;
 let swipeAnimating = false;
 let adjacentCalendar = null;
 let adjacentReady = false;
 let dragDirection = 0;
+async function navigateMonth(direction) {
+  if (swipeAnimating || swipeStart) return;
+  swipeAnimating = true;
+  dragDirection = direction;
+  const nextMonth = new Date(Date.UTC(displayedMonth.getUTCFullYear(), displayedMonth.getUTCMonth() + direction, 1));
+  adjacentCalendar = document.createElement('div');
+  adjacentCalendar.className = 'calendar calendar-adjacent';
+  const adjacent = adjacentCalendar;
+  const data = await getMonthParties(nextMonth);
+  renderCalendar(adjacent, nextMonth, data, 1, false);
+  if (direction > 0) calendarTrack.append(adjacent);
+  else calendarTrack.prepend(adjacent);
+  calendarTrack.classList.add('calendar-track-active');
+  calendarTrack.style.width = '200%';
+  calendarTrack.style.transition = 'none';
+  calendarTrack.style.transform = direction > 0 ? 'translateX(0)' : 'translateX(-50%)';
+  // Commit layout before starting the same 220ms slide used by touch swipes.
+  calendarTrack.offsetWidth;
+  calendarTrack.style.transition = 'transform 220ms ease-out';
+  calendarTrack.style.transform = direction > 0 ? 'translateX(-50%)' : 'translateX(0)';
+
+  let completed = false;
+  const complete = () => {
+    if (completed) return;
+    completed = true;
+    calendarTrack.style.transition = '';
+    displayedMonth = nextMonth;
+    calendar.replaceWith(adjacent);
+    adjacent.id = 'calendar';
+    adjacent.classList.remove('calendar-adjacent');
+    calendarTrack.replaceChildren(adjacent);
+    calendar = adjacent;
+    adjacentCalendar = null;
+    dragDirection = 0;
+    calendarTrack.style.width = '';
+    calendarTrack.classList.remove('calendar-track-active');
+    calendarTrack.style.transform = '';
+    swipeAnimating = false;
+    loadMonth();
+  };
+  calendarTrack.addEventListener('transitionend', complete, { once: true });
+  setTimeout(complete, 260);
+}
+
+previousButton.addEventListener('click', () => navigateMonth(-1));
+nextButton.addEventListener('click', () => navigateMonth(1));
+
 function prepareAdjacent(direction) {
   if (dragDirection === direction) return;
   dragDirection = direction;
