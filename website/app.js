@@ -352,17 +352,14 @@ async function loadMonth() {
 
 let swipeStart = null;
 let swipeAnimating = false;
-let adjacentCalendar = null;
-let adjacentReady = false;
+let dragCalendar = null;
 let dragDirection = 0;
 async function navigateMonth(direction) {
   if (swipeAnimating || swipeStart) return;
   swipeAnimating = true;
-  dragDirection = direction;
   const nextMonth = new Date(Date.UTC(displayedMonth.getUTCFullYear(), displayedMonth.getUTCMonth() + direction, 1));
-  adjacentCalendar = document.createElement('div');
-  adjacentCalendar.className = 'calendar calendar-adjacent';
-  const adjacent = adjacentCalendar;
+  const adjacent = document.createElement('div');
+  adjacent.className = 'calendar calendar-adjacent';
   const data = await getMonthParties(nextMonth);
   renderCalendar(adjacent, nextMonth, data, 1, false);
   if (direction > 0) calendarTrack.append(adjacent);
@@ -371,7 +368,6 @@ async function navigateMonth(direction) {
   calendarTrack.style.width = '200%';
   calendarTrack.style.transition = 'none';
   calendarTrack.style.transform = direction > 0 ? 'translateX(0)' : 'translateX(-50%)';
-  // Commit layout before starting the same 220ms slide used by touch swipes.
   calendarTrack.offsetWidth;
   calendarTrack.style.transition = 'transform 220ms ease-out';
   calendarTrack.style.transform = direction > 0 ? 'translateX(-50%)' : 'translateX(0)';
@@ -387,8 +383,6 @@ async function navigateMonth(direction) {
     adjacent.classList.remove('calendar-adjacent');
     calendarTrack.replaceChildren(adjacent);
     calendar = adjacent;
-    adjacentCalendar = null;
-    dragDirection = 0;
     calendarTrack.style.width = '';
     calendarTrack.classList.remove('calendar-track-active');
     calendarTrack.style.transform = '';
@@ -402,105 +396,115 @@ async function navigateMonth(direction) {
 previousButton.addEventListener('click', () => navigateMonth(-1));
 nextButton.addEventListener('click', () => navigateMonth(1));
 
-function prepareAdjacent(direction) {
-  if (dragDirection === direction) return;
-  dragDirection = direction;
-  adjacentCalendar?.remove();
-  adjacentCalendar = document.createElement('div');
-  adjacentCalendar.className = 'calendar calendar-adjacent';
-  adjacentReady = false;
-  const date = new Date(Date.UTC(displayedMonth.getUTCFullYear(), displayedMonth.getUTCMonth() + direction, 1));
-  (async () => {
-    const data = await getMonthParties(date);
-    if (!swipeStart || dragDirection !== direction) return;
-    renderCalendar(adjacentCalendar, date, data, 1, false);
-    if (direction > 0) calendarTrack.append(adjacentCalendar);
-    else calendarTrack.prepend(adjacentCalendar);
+function updateCalendarDrag(deltaX) {
+  const direction = deltaX < 0 ? 1 : -1;
+  let needsLoad = false;
+  if (dragDirection !== direction) {
+    dragCalendar?.remove();
+    dragDirection = direction;
+    const date = new Date(Date.UTC(displayedMonth.getUTCFullYear(), displayedMonth.getUTCMonth() + direction, 1));
+    dragCalendar = document.createElement('div');
+    dragCalendar.className = 'calendar calendar-adjacent';
+    // Render immediately so the calendar can track the finger while its events load.
+    renderCalendar(dragCalendar, date, [], 1, false);
+    if (direction > 0) calendarTrack.append(dragCalendar);
+    else calendarTrack.prepend(dragCalendar);
     calendarTrack.classList.add('calendar-track-active');
     calendarTrack.style.width = '200%';
-    if (direction < 0) calendarTrack.style.transform = 'translateX(-50%)';
-    adjacentReady = true;
-  })();
+    needsLoad = true;
+  }
+  calendarTrack.style.transition = 'none';
+  calendarTrack.style.transform = direction > 0
+    ? `translateX(${deltaX}px)`
+    : `translateX(calc(-50% + ${deltaX}px))`;
+  if (needsLoad) {
+    const expectedCalendar = dragCalendar;
+    const date = new Date(Date.UTC(displayedMonth.getUTCFullYear(), displayedMonth.getUTCMonth() + direction, 1));
+    getMonthParties(date).then(data => {
+      if (dragCalendar === expectedCalendar) renderCalendar(expectedCalendar, date, data, 1, false);
+    });
+  }
 }
-function finishCalendarSwipe(event, cancelled = false) {
-  if (!swipeStart || event.pointerId !== swipeStart.pointerId) return;
+
+function finishCalendarDrag(touch, cancelled = false) {
+  if (!swipeStart || touch.identifier !== swipeStart.identifier) return;
   const { x, y } = swipeStart;
   swipeStart = null;
-  const deltaX = event.clientX - x;
-  const deltaY = event.clientY - y;
-  const swipeable = !cancelled && Math.abs(deltaX) >= Math.min(90, calendarColumn.clientWidth * 0.22)
+  const deltaX = touch.clientX - x;
+  const deltaY = touch.clientY - y;
+  const direction = dragDirection || (deltaX < 0 ? 1 : -1);
+  const shouldNavigate = !cancelled && dragCalendar && dragDirection === (deltaX < 0 ? 1 : -1)
+    && Math.abs(deltaX) >= Math.min(90, calendarColumn.clientWidth * 0.22)
     && Math.abs(deltaX) > Math.abs(deltaY) * 1.25;
-  const direction = deltaX < 0 ? 1 : -1;
-  const canCommit = swipeable && adjacentReady && dragDirection === direction;
-  calendarTrack.style.transition = 'transform 220ms ease-out';
-  calendarTrack.style.transform = canCommit
-    ? (direction > 0 ? 'translateX(-50%)' : 'translateX(0)')
-    : 'translateX(0)';
+  if (!dragCalendar) return;
+
   swipeAnimating = true;
+  calendarTrack.style.transition = 'transform 220ms ease-out';
+  calendarTrack.style.transform = shouldNavigate
+    ? (direction > 0 ? 'translateX(-50%)' : 'translateX(0)')
+    : (direction > 0 ? 'translateX(0)' : 'translateX(-50%)');
+  const target = dragCalendar;
   let completed = false;
   const complete = () => {
     if (completed) return;
     completed = true;
     calendarTrack.style.transition = '';
-    swipeAnimating = false;
-    if (canCommit) {
+    if (shouldNavigate) {
       displayedMonth = new Date(Date.UTC(displayedMonth.getUTCFullYear(), displayedMonth.getUTCMonth() + direction, 1));
-      calendar.replaceWith(adjacentCalendar);
-      adjacentCalendar.id = 'calendar';
-      adjacentCalendar.classList.remove('calendar-adjacent');
-      calendarTrack.replaceChildren(adjacentCalendar);
-      calendar = adjacentCalendar;
-      calendarTrack.style.width = '';
-      calendarTrack.classList.remove('calendar-track-active');
-      calendarTrack.style.transform = '';
-      // Keep the reference used by rendering and all subsequent gestures.
-      adjacentCalendar = null;
-      dragDirection = 0;
+      calendar.replaceWith(target);
+      target.id = 'calendar';
+      target.classList.remove('calendar-adjacent');
+      calendarTrack.replaceChildren(target);
+      calendar = target;
       loadMonth();
     } else {
-      adjacentCalendar?.remove();
-      adjacentCalendar = null;
-      dragDirection = 0;
-      calendarTrack.style.transform = '';
-      calendarTrack.style.width = '';
-      calendarTrack.classList.remove('calendar-track-active');
+      target.remove();
     }
+    dragCalendar = null;
+    dragDirection = 0;
+    swipeAnimating = false;
+    calendarTrack.style.width = '';
+    calendarTrack.style.transform = '';
+    calendarTrack.classList.remove('calendar-track-active');
   };
   calendarTrack.addEventListener('transitionend', complete, { once: true });
   setTimeout(complete, 260);
-  if (calendarColumn.hasPointerCapture(event.pointerId)) calendarColumn.releasePointerCapture(event.pointerId);
 }
 
-calendarColumn.addEventListener('pointerdown', event => {
-  if (!event.isPrimary || event.button !== 0 || swipeAnimating) return;
-  swipeStart = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
-});
-calendarColumn.addEventListener('pointermove', event => {
-  if (!swipeStart || event.pointerId !== swipeStart.pointerId) return;
-  const deltaX = event.clientX - swipeStart.x;
-  const deltaY = event.clientY - swipeStart.y;
+calendarColumn.addEventListener('touchstart', event => {
+  if (swipeAnimating || event.touches.length !== 1) return;
+  const touch = event.changedTouches[0];
+  swipeStart = { identifier: touch.identifier, x: touch.clientX, y: touch.clientY };
+}, { passive: true });
+calendarColumn.addEventListener('touchmove', event => {
+  if (!swipeStart) return;
+  const touch = [...event.touches].find(item => item.identifier === swipeStart.identifier);
+  if (!touch) return;
+  const deltaX = touch.clientX - swipeStart.x;
+  const deltaY = touch.clientY - swipeStart.y;
   if (Math.abs(deltaY) > Math.abs(deltaX) * 1.25 && Math.abs(deltaY) > 8) {
     swipeStart = null;
-    if (calendarColumn.hasPointerCapture(event.pointerId)) calendarColumn.releasePointerCapture(event.pointerId);
+    dragCalendar?.remove();
+    dragCalendar = null;
+    dragDirection = 0;
+    calendarTrack.style.width = '';
+    calendarTrack.style.transform = '';
+    calendarTrack.classList.remove('calendar-track-active');
     return;
   }
-  if (Math.abs(deltaX) > 4) {
-    // Preserve the native click target for taps. Capture only after the
-    // pointer has moved far enough to be treated as a swipe.
-    if (!calendarColumn.hasPointerCapture(event.pointerId)) {
-      calendarColumn.setPointerCapture(event.pointerId);
-    }
+  if (Math.abs(deltaX) > 8 && Math.abs(deltaX) > Math.abs(deltaY)) {
     event.preventDefault();
-    const direction = deltaX < 0 ? 1 : -1;
-    prepareAdjacent(direction);
-    calendarTrack.style.transform = direction > 0
-      ? `translateX(${deltaX}px)`
-      : `translateX(calc(-50% + ${deltaX}px))`;
+    updateCalendarDrag(deltaX);
   }
+}, { passive: false });
+calendarColumn.addEventListener('touchend', event => {
+  const touch = [...event.changedTouches].find(item => item.identifier === swipeStart?.identifier);
+  if (touch) finishCalendarDrag(touch);
 });
-calendarColumn.addEventListener('pointerup', event => finishCalendarSwipe(event));
-calendarColumn.addEventListener('pointercancel', event => finishCalendarSwipe(event, true));
-calendarColumn.addEventListener('lostpointercapture', event => finishCalendarSwipe(event, true));
+calendarColumn.addEventListener('touchcancel', event => {
+  const touch = [...event.changedTouches].find(item => item.identifier === swipeStart?.identifier);
+  if (touch) finishCalendarDrag(touch, true);
+});
 
 document.querySelectorAll('.language-option').forEach(option => option.addEventListener('click', async () => {
   languagePicker.open = false;
