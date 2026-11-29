@@ -1,10 +1,15 @@
 const monthTitle = document.querySelector('#month-title');
 const status = document.querySelector('#status');
 const list = document.querySelector('#party-list');
-const calendar = document.querySelector('#calendar');
+let calendar = document.querySelector('#calendar');
+const calendarTrack = document.createElement('div');
+calendarTrack.className = 'calendar-track';
+calendar.parentNode.insertBefore(calendarTrack, calendar);
+calendarTrack.append(calendar);
 const selectedDateTitle = document.querySelector('#selected-date');
 const previousButton = document.querySelector('#previous-month');
 const nextButton = document.querySelector('#next-month');
+const calendarColumn = document.querySelector('.calendar-column');
 const refreshIndicator = document.querySelector('#refresh-indicator');
 const languagePicker = document.querySelector('.language-picker');
 const budapestTimeZone = 'Europe/Budapest';
@@ -202,40 +207,40 @@ function renderParty(party) {
   return card;
 }
 
-function renderCalendar() {
-  const year = displayedMonth.getUTCFullYear();
-  const month = displayedMonth.getUTCMonth();
+function renderCalendar(target = calendar, monthDate = displayedMonth, monthParties = parties, selected = selectedDay, interactive = true) {
+  const year = monthDate.getUTCFullYear();
+  const month = monthDate.getUTCMonth();
   const firstWeekday = new Date(Date.UTC(year, month, 1)).getUTCDay();
   const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
   const eventsByDay = new Map();
-  parties.forEach(party => {
+  monthParties.forEach(party => {
     const day = dayInBudapest(party.start);
     eventsByDay.set(day, (eventsByDay.get(day) || 0) + 1);
   });
 
-  calendar.replaceChildren();
+  target.replaceChildren();
   const weekdayFormatter = new Intl.DateTimeFormat(language, { weekday: 'short', timeZone: 'UTC' });
   const weekdays = Array.from({ length: 7 }, (_, index) => weekdayFormatter.format(new Date(Date.UTC(2024, 0, index + 1))));
   weekdays.forEach(day => {
     const label = document.createElement('span');
     label.className = 'weekday';
     label.textContent = day;
-    calendar.append(label);
+    target.append(label);
   });
   const mondayOffset = (firstWeekday + 6) % 7;
   for (let i = 0; i < mondayOffset; i += 1) {
     const blank = document.createElement('span');
     blank.className = 'calendar-blank';
-    calendar.append(blank);
+    target.append(blank);
   }
   for (let day = 1; day <= daysInMonth; day += 1) {
     const dayEvents = eventsByDay.get(day) || 0;
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = `calendar-day${dayEvents ? ' has-events' : ''}${day === selectedDay ? ' selected' : ''}${year === currentYear && month === currentMonth && day === today ? ' today' : ''}`;
+    button.className = `calendar-day${dayEvents ? ' has-events' : ''}${day === selected ? ' selected' : ''}${year === currentYear && month === currentMonth && day === today ? ' today' : ''}`;
     const eventCount = new Intl.NumberFormat(language).format(dayEvents);
-    button.setAttribute('aria-label', `${day} ${formatter.format(displayedMonth)}${dayEvents ? `, ${t(dayEvents === 1 ? 'eventCountOne' : 'eventCountMany', { count: eventCount })}` : ''}`);
-    button.setAttribute('aria-pressed', String(day === selectedDay));
+    button.setAttribute('aria-label', `${day} ${formatter.format(monthDate)}${dayEvents ? `, ${t(dayEvents === 1 ? 'eventCountOne' : 'eventCountMany', { count: eventCount })}` : ''}`);
+    button.setAttribute('aria-pressed', String(day === selected));
     button.append(document.createTextNode(day));
     if (dayEvents) {
       const marker = document.createElement('span');
@@ -243,13 +248,25 @@ function renderCalendar() {
       marker.setAttribute('aria-hidden', 'true');
       button.append(marker);
     }
-    button.addEventListener('click', () => {
+    if (interactive) button.addEventListener('click', () => {
       selectedDay = day;
       renderCalendar();
       renderAgenda();
     });
-    calendar.append(button);
+    target.append(button);
   }
+}
+
+async function getMonthParties(date) {
+  const key = monthKey(date);
+  const cached = monthCache.get(key) || await readStoredMonth(key);
+  if (cached) return cached.parties;
+  try {
+    const response = await fetch(`data/${key}.json`, { cache: 'no-cache' });
+    if (!response.ok) return [];
+    const items = await response.json();
+    return Array.isArray(items) ? items : [];
+  } catch { return []; }
 }
 
 function renderAgenda() {
@@ -341,6 +358,107 @@ nextButton.addEventListener('click', () => {
   displayedMonth = new Date(Date.UTC(displayedMonth.getUTCFullYear(), displayedMonth.getUTCMonth() + 1, 1));
   loadMonth();
 });
+
+let swipeStart = null;
+let swipeAnimating = false;
+let adjacentCalendar = null;
+let adjacentReady = false;
+let dragDirection = 0;
+function prepareAdjacent(direction) {
+  if (dragDirection === direction) return;
+  dragDirection = direction;
+  adjacentCalendar?.remove();
+  adjacentCalendar = document.createElement('div');
+  adjacentCalendar.className = 'calendar calendar-adjacent';
+  adjacentReady = false;
+  const date = new Date(Date.UTC(displayedMonth.getUTCFullYear(), displayedMonth.getUTCMonth() + direction, 1));
+  (async () => {
+    const data = await getMonthParties(date);
+    if (!swipeStart || dragDirection !== direction) return;
+    renderCalendar(adjacentCalendar, date, data, 1, false);
+    if (direction > 0) calendarTrack.append(adjacentCalendar);
+    else calendarTrack.prepend(adjacentCalendar);
+    calendarTrack.classList.add('calendar-track-active');
+    calendarTrack.style.width = '200%';
+    if (direction < 0) calendarTrack.style.transform = 'translateX(-50%)';
+    adjacentReady = true;
+  })();
+}
+function finishCalendarSwipe(event, cancelled = false) {
+  if (!swipeStart || event.pointerId !== swipeStart.pointerId) return;
+  const { x, y } = swipeStart;
+  swipeStart = null;
+  const deltaX = event.clientX - x;
+  const deltaY = event.clientY - y;
+  const swipeable = !cancelled && Math.abs(deltaX) >= Math.min(90, calendarColumn.clientWidth * 0.22)
+    && Math.abs(deltaX) > Math.abs(deltaY) * 1.25;
+  const direction = deltaX < 0 ? 1 : -1;
+  const canCommit = swipeable && adjacentReady && dragDirection === direction;
+  calendarTrack.style.transition = 'transform 220ms ease-out';
+  calendarTrack.style.transform = canCommit
+    ? (direction > 0 ? 'translateX(-50%)' : 'translateX(0)')
+    : 'translateX(0)';
+  swipeAnimating = true;
+  let completed = false;
+  const complete = () => {
+    if (completed) return;
+    completed = true;
+    calendarTrack.style.transition = '';
+    swipeAnimating = false;
+    if (canCommit) {
+      displayedMonth = new Date(Date.UTC(displayedMonth.getUTCFullYear(), displayedMonth.getUTCMonth() + direction, 1));
+      calendar.replaceWith(adjacentCalendar);
+      adjacentCalendar.id = 'calendar';
+      adjacentCalendar.classList.remove('calendar-adjacent');
+      calendarTrack.replaceChildren(adjacentCalendar);
+      calendar = adjacentCalendar;
+      calendarTrack.style.width = '';
+      calendarTrack.classList.remove('calendar-track-active');
+      calendarTrack.style.transform = '';
+      // Keep the reference used by rendering and all subsequent gestures.
+      adjacentCalendar = null;
+      dragDirection = 0;
+      loadMonth();
+    } else {
+      adjacentCalendar?.remove();
+      adjacentCalendar = null;
+      dragDirection = 0;
+      calendarTrack.style.transform = '';
+      calendarTrack.style.width = '';
+      calendarTrack.classList.remove('calendar-track-active');
+    }
+  };
+  calendarTrack.addEventListener('transitionend', complete, { once: true });
+  setTimeout(complete, 260);
+  if (calendarColumn.hasPointerCapture(event.pointerId)) calendarColumn.releasePointerCapture(event.pointerId);
+}
+
+calendarColumn.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || swipeAnimating) return;
+  swipeStart = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+  calendarColumn.setPointerCapture(event.pointerId);
+});
+calendarColumn.addEventListener('pointermove', event => {
+  if (!swipeStart || event.pointerId !== swipeStart.pointerId) return;
+  const deltaX = event.clientX - swipeStart.x;
+  const deltaY = event.clientY - swipeStart.y;
+  if (Math.abs(deltaY) > Math.abs(deltaX) * 1.25 && Math.abs(deltaY) > 8) {
+    swipeStart = null;
+    if (calendarColumn.hasPointerCapture(event.pointerId)) calendarColumn.releasePointerCapture(event.pointerId);
+    return;
+  }
+  if (Math.abs(deltaX) > 4) {
+    event.preventDefault();
+    const direction = deltaX < 0 ? 1 : -1;
+    prepareAdjacent(direction);
+    calendarTrack.style.transform = direction > 0
+      ? `translateX(${deltaX}px)`
+      : `translateX(calc(-50% + ${deltaX}px))`;
+  }
+});
+calendarColumn.addEventListener('pointerup', event => finishCalendarSwipe(event));
+calendarColumn.addEventListener('pointercancel', event => finishCalendarSwipe(event, true));
+calendarColumn.addEventListener('lostpointercapture', event => finishCalendarSwipe(event, true));
 
 document.querySelectorAll('.language-option').forEach(option => option.addEventListener('click', async () => {
   languagePicker.open = false;
