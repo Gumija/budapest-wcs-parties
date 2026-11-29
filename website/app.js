@@ -474,7 +474,6 @@ function finishCalendarSwipe(event, cancelled = false) {
 calendarColumn.addEventListener('pointerdown', event => {
   if (!event.isPrimary || event.button !== 0 || swipeAnimating) return;
   swipeStart = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
-  calendarColumn.setPointerCapture(event.pointerId);
 });
 calendarColumn.addEventListener('pointermove', event => {
   if (!swipeStart || event.pointerId !== swipeStart.pointerId) return;
@@ -486,6 +485,11 @@ calendarColumn.addEventListener('pointermove', event => {
     return;
   }
   if (Math.abs(deltaX) > 4) {
+    // Preserve the native click target for taps. Capture only after the
+    // pointer has moved far enough to be treated as a swipe.
+    if (!calendarColumn.hasPointerCapture(event.pointerId)) {
+      calendarColumn.setPointerCapture(event.pointerId);
+    }
     event.preventDefault();
     const direction = deltaX < 0 ? 1 : -1;
     prepareAdjacent(direction);
