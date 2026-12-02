@@ -52,5 +52,19 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: website
-      - id: deployment
+      - id: deploy-first
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait 1 minute before retrying Pages deployment
+        if: steps.deploy-first.outcome == 'failure'
+        run: sleep 60
+      - id: deploy-retry
+        name: Retry Pages deployment
+        if: steps.deploy-first.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+      - name: Set deployment URL
+        id: deployment
+        if: always()
+        env:
+          PAGE_URL: ${{ steps.deploy-retry.outputs.page_url || steps.deploy-first.outputs.page_url }}
+        run: echo "page_url=$PAGE_URL" >> "$GITHUB_OUTPUT"
