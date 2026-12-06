@@ -12,5 +12,12 @@
     "end": "2027-06-05T02:00:00+02:00",
     "location": "Etele út 59-61, Budapest, Etele út 59-61, 1119 Magyarország",
     "description": "wcs event"
+  },
+  {
+    "title": "Husi buli",
+    "start": "2027-06-05T20:30:00+02:00",
+    "end": "2027-06-05T23:59:00+02:00",
+    "location": "Sugár Mozi, Budapest, Örs vezér tere 24, 1148 Magyarország",
+    "description": "wcs event"
   }
 ]
