@@ -19,5 +19,12 @@
     "end": "2027-06-05T23:59:00+02:00",
     "location": "Sugár Mozi, Budapest, Örs vezér tere 24, 1148 Magyarország",
     "description": "wcs event"
+  },
+  {
+    "title": "Oktogon Sunday Westie",
+    "start": "2027-06-06T18:00:00+02:00",
+    "end": "2027-06-06T21:00:00+02:00",
+    "location": "Oktogon Tánc Centrum, Budapest, Aradi u. 1, 1062 Magyarország",
+    "description": "wcs event"
   }
 ]
