@@ -1,12 +1,5 @@
 [
   {
-    "title": "Chill Swing (feat. Adam)",
-    "start": "2026-12-13T19:30:00+01:00",
-    "end": "2026-12-13T23:00:00+01:00",
-    "location": "Szent Gellért sportcsarnok, Budapest, Villányi út 5-7, 1114 Magyarország",
-    "description": "<a href=\"https://www.facebook.com/events/1726905025471273\">https://www.facebook.com/events/1726905025471273</a>"
-  },
-  {
     "title": "GregMagic évzáró ",
     "start": "2026-12-16T19:00:00+01:00",
     "end": "2026-12-16T21:00:00+01:00",
@@ -43,8 +36,8 @@
     "cancelled": true
   },
   {
-    "title": "Minibuli a Hölgyválaszban",
-    "start": "2026-12-23T20:00:00+01:00",
+    "title": "Előkarácsonyi MIDIbuli a Hölgyválaszban",
+    "start": "2026-12-23T19:00:00+01:00",
     "end": "2026-12-23T22:00:00+01:00",
     "location": "Hölgyválasz Stúdió Táncoktatás, Budapest, Paulay Ede u. 41, 1061 Magyarország",
     "description": "Elvileg fb esemény nélkül is van! Kivéve, ha elmarad. Azt igyekszem jelezni.<br>On without a fb link! Except, when canceled (=elmarad)<br><a href=\"https://www.facebook.com/events/1036334779224466\">https://www.facebook.com/events/1036334779224466</a>"
@@ -54,14 +47,16 @@
     "start": "2026-12-25T21:30:00+01:00",
     "end": "2026-12-26T00:30:00+01:00",
     "location": "Hölgyválasz Stúdió Táncoktatás, Budapest, Paulay Ede u. 41, 1061 Magyarország",
-    "description": "wcs event"
+    "description": "wcs event",
+    "cancelled": true
   },
   {
     "title": "WestieWaves buli minden hónap 4. szombatján",
     "start": "2026-12-26T20:00:00+01:00",
     "end": "2026-12-27T01:00:00+01:00",
     "location": "Broadway Dance Center Táncstúdió Budapest, Budapest, Kerepesi út 26-I. emelet, 1146 Magyarország",
-    "description": "wcs event"
+    "description": "wcs event",
+    "cancelled": true
   },
   {
     "title": "Chill Swing",
@@ -78,8 +73,8 @@
     "description": "<a href=\"https://www.facebook.com/events/1745563926731057/\">https://www.facebook.com/events/1745563926731057/</a>"
   },
   {
-    "title": "Minibuli a Hölgyválaszban",
-    "start": "2026-12-30T20:00:00+01:00",
+    "title": "Előszilveszteri MIDIbuli  a Hölgyválaszban",
+    "start": "2026-12-30T19:00:00+01:00",
     "end": "2026-12-30T22:00:00+01:00",
     "location": "Hölgyválasz Stúdió Táncoktatás, Budapest, Paulay Ede u. 41, 1061 Magyarország",
     "description": "Elvileg fb esemény nélkül is van! Kivéve, ha elmarad. Azt igyekszem jelezni.<br>On without a fb link! Except, when canceled (=elmarad)<br><a href=\"https://www.facebook.com/events/1036334779224466\">https://www.facebook.com/events/1036334779224466</a>"
