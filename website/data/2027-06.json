@@ -75,5 +75,12 @@
     "end": "2027-06-19T20:00:00+02:00",
     "location": "Everydance Tánciskola, Budapest, Nándorfejérvári út 40, 1116 Magyarország",
     "description": "wcs event"
+  },
+  {
+    "title": "EverydanSwing Buli ",
+    "start": "2027-06-20T19:15:00+02:00",
+    "end": "2027-06-20T22:15:00+02:00",
+    "location": "Everydance Táncstúdió, Budapest, Nándorfejérvári út 40/A, 1116 Magyarország",
+    "description": "wcs event"
   }
 ]
