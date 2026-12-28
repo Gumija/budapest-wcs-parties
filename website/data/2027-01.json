@@ -44,13 +44,6 @@
     "description": "wcs event"
   },
   {
-    "title": "Chill Swing",
-    "start": "2027-01-10T19:30:00+01:00",
-    "end": "2027-01-10T23:00:00+01:00",
-    "location": "Szent Gellért sportcsarnok, Budapest, Villányi út 5-7, 1114 Magyarország",
-    "description": "wcs event"
-  },
-  {
     "title": "Minibuli a Hölgyválaszban",
     "start": "2027-01-13T20:00:00+01:00",
     "end": "2027-01-13T22:00:00+01:00",
@@ -107,13 +100,6 @@
     "description": "wcs event"
   },
   {
-    "title": "Chill Swing",
-    "start": "2027-01-24T19:30:00+01:00",
-    "end": "2027-01-24T23:00:00+01:00",
-    "location": "Szent Gellért sportcsarnok, Budapest, Villányi út 5-7, 1114 Magyarország",
-    "description": "wcs event"
-  },
-  {
     "title": "Minibuli a Hölgyválaszban",
     "start": "2027-01-27T20:00:00+01:00",
     "end": "2027-01-27T22:00:00+01:00",
@@ -124,6 +110,13 @@
     "title": "Oldies Buli by Bálint",
     "start": "2027-01-30",
     "end": "2027-01-31",
+    "location": " - ",
+    "description": "wcs event"
+  },
+  {
+    "title": "Oldies Buli by Bálint",
+    "start": "2027-01-31",
+    "end": "2027-02-01",
     "location": " - ",
     "description": "wcs event"
   }

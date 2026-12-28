@@ -103,5 +103,12 @@
     "end": "2027-06-27T01:00:00+02:00",
     "location": "Broadway Dance Center Táncstúdió Budapest, Budapest, Kerepesi út 26-I. emelet, 1146 Magyarország",
     "description": "wcs event"
+  },
+  {
+    "title": "Chill Swing",
+    "start": "2027-06-27T19:30:00+02:00",
+    "end": "2027-06-27T23:00:00+02:00",
+    "location": "Szent Gellért sportcsarnok, Budapest, Villányi út 5-7, 1114 Magyarország",
+    "description": "wcs event"
   }
 ]
