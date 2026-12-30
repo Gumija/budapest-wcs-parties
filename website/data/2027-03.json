@@ -39,7 +39,8 @@
     "start": "2027-03-12",
     "end": "2027-03-13",
     "location": " - ",
-    "description": "wcs event"
+    "description": "wcs event",
+    "cancelled": true
   },
   {
     "title": "BriVi Buli minden hónap 2. szombatján ",
